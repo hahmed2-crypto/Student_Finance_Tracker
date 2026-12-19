@@ -2,8 +2,25 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Student Finance Tracker</title>
+    <meta name="description" content="Track daily student spending, set a monthly budget cap, and see where your money goes. Works offline.">
+
+    <!-- Installable web app -->
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#0b5ed7" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#11161c" media="(prefers-color-scheme: dark)">
+    <meta name="color-scheme" content="light dark">
+
+    <!-- iOS home-screen support -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Finance">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+
+    <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+
     <link rel="stylesheet" href="styles/main.css">
 
     <script type="module" src="scripts/main.js"></script>
@@ -12,7 +29,12 @@
 <body>
     <a href="#main-content" class="skip-link">Skip to main content</a>
     <header>
-        <h1>Student Finance Tracker </h1>
+        <div class="header-bar">
+            <h1>Student Finance Tracker</h1>
+            <button type="button" id="install-app" class="btn btn-install" hidden>
+                Install app
+            </button>
+        </div>
         <nav aria-label="Main navigation">
             <ul>
                 <li><a href="#dashboard">Dashboard</a></li>
@@ -28,8 +50,8 @@
             <h2 id="dashboard-heading">Dashboard</h2>
 
             <div class="dashboard">
-                <div id="dashboard-placeholder" class="dashboard-placeholder"><p>Loading your dashboard......</p></div>
-                <div id="dashboard-content" class="dashboard-content">
+                <div id="dashboard-placeholder" class="dashboard-placeholder"><p>Loading your dashboard&hellip;</p></div>
+                <div id="dashboard-content" class="dashboard-content" hidden>
                     <div class="chart-container">
                         <h3>7 day Activity</h3>
                         <canvas id="weeklyChart" width="400" height="200" aria-label="7-day activity bar chart" role="img"></canvas>
@@ -243,5 +265,7 @@
             <a href="https://github.com/hahmed2-crypto" target="_blank" rel="noopener">GitHub</a>
         </p>
     </footer>
+
+    <script src="scripts/pwa.js" defer></script>
 </body>
 </html>
