@@ -1,0 +1,47 @@
+{
+  "name": "Student Finance Tracker",
+  "short_name": "Finance",
+  "description": "Track daily student spending, set a monthly budget cap, and see where your money goes. Works offline.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f6f7f9",
+  "theme_color": "#0b5ed7",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["finance", "productivity", "education"],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Add a transaction",
+      "short_name": "Add",
+      "url": "./#add"
+    },
+    {
+      "name": "View records",
+      "short_name": "Records",
+      "url": "./#records"
+    }
+  ]
+}

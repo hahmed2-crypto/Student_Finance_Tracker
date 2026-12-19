@@ -155,3 +155,79 @@ export function hasDuplicateWords(value){
     return duplicatePattern.test(value);
 };
 
+
+
+/* -------------------------------------------------------------------
+ * Imported records
+ *
+ * The README listed this as a known limitation: imported files were
+ * trusted and written straight to storage, so a negative amount or a
+ * malformed date could get in. This runs an imported record through the
+ * same rules the Add Transaction form uses.
+ *
+ * JSON numbers are allowed for amount (validateAmount expects a string,
+ * so a numeric 2500 is converted before checking). Negative values fail
+ * because the amount pattern permits no leading minus sign.
+ * ------------------------------------------------------------------- */
+
+export function validateImportedRecord(record){
+    const problems = [];
+
+    if (!record || typeof record !== "object" || Array.isArray(record)){
+        return { valid: false, problems: ["Entry is not a record object."] };
+    }
+
+    const description = typeof record.description === "string" ? record.description : "";
+    const descriptionCheck = validateDescription(description);
+    if (!descriptionCheck.valid){
+        problems.push("description: " + descriptionCheck.message);
+    }
+
+    // amount may arrive as a JSON number or as a string
+    let amountAsText = "";
+    if (typeof record.amount === "number" && Number.isFinite(record.amount)){
+        amountAsText = String(record.amount);
+    } else if (typeof record.amount === "string"){
+        amountAsText = record.amount.trim();
+    }
+    const amountCheck = validateAmount(amountAsText);
+    if (!amountCheck.valid){
+        problems.push("amount: " + amountCheck.message);
+    }
+
+    const date = typeof record.date === "string" ? record.date : "";
+    const dateCheck = validateDate(date);
+    if (!dateCheck.valid){
+        problems.push("date: " + dateCheck.message);
+    }
+
+    const category = typeof record.category === "string" ? record.category : "";
+    const categoryCheck = validateCategory(category);
+    if (!categoryCheck.valid){
+        problems.push("category: " + categoryCheck.message);
+    }
+
+    return { valid: problems.length === 0, problems: problems };
+}
+
+/*
+ * Filters a list of imported records into the ones that pass validation
+ * and a list of human-readable reasons for the ones that did not, so the
+ * user is told what was dropped instead of it failing silently.
+ */
+
+export function filterValidRecords(records){
+    const accepted = [];
+    const rejected = [];
+
+    for (let i = 0; i < records.length; i++){
+        const check = validateImportedRecord(records[i]);
+        if (check.valid){
+            accepted.push(records[i]);
+        } else {
+            rejected.push({ index: i + 1, problems: check.problems });
+        }
+    }
+
+    return { accepted: accepted, rejected: rejected };
+}

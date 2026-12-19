@@ -6,7 +6,8 @@ import{
     validateDescription,
     validateAmount,
     validateDate,
-    validateCategory
+    validateCategory,
+    filterValidRecords
 } from "./validators.js";
 
 document.addEventListener("DOMContentLoaded", () =>{
@@ -323,31 +324,59 @@ document.addEventListener("DOMContentLoaded", () =>{
                     const parsedPackage= JSON.parse(event.target.result);
                     if(parsedPackage){
 
-                        // for seed files; if it is a direct array list of seed records
+                        // A file is either a bare array of records (a seed file)
+                        // or a package object with .records and .settings.
+                        let incomingRecords= null;
+
                         if(Array.isArray(parsedPackage)){
-                            for ( let i = 0; i < parsedPackage.length; i++){ // i will allow the injected seed to automatically assign ID if the seed file element don't have them.
-                                if(!parsedPackage[i].id){
-                                    parsedPackage[i].id= "rec_"+String(i+1).padStart(4, '0');
-                                }
-                            }
-                            setRecords(parsedPackage);
-                            //otherwise, if it's an object package structure wrapper
-                        }else{
-                            if(parsedPackage.records && Array.isArray(parsedPackage.records)){
-                                for (let i = 0; i< parsedPackage.records.length; i++){
-                                    if(!parsedPackage.records[i].id){
-                                        parsedPackage.records[i].id= "rec_"+ String(i+1).padStart(4, '0');
-                                    }
-                                }
-                                setRecords(parsedPackage.records);
-                            } 
-                            if(parsedPackage.settings){
-                                updateSettings(parsedPackage.settings);
+                            incomingRecords= parsedPackage;
+                        }else if(parsedPackage.records && Array.isArray(parsedPackage.records)){
+                            incomingRecords= parsedPackage.records;
+                        }
+
+                        if(!incomingRecords){
+                            alert("No records were found in that file.");
+                            importFileInput.value= "";
+                            return;
+                        }
+
+                        // Every incoming record goes through the same rules as the
+                        // Add Transaction form, so a negative amount or a malformed
+                        // date cannot get into storage.
+                        const checked= filterValidRecords(incomingRecords);
+
+                        for(let i = 0; i < checked.accepted.length; i++){ // assign an ID where the file did not carry one
+                            if(!checked.accepted[i].id){
+                                checked.accepted[i].id= "rec_"+String(i+1).padStart(4, '0');
                             }
                         }
-                        alert("Application data package restored successfully!");
+
+                        if(checked.accepted.length > 0){
+                            setRecords(checked.accepted);
+                        }
+
+                        // Settings only apply to the package format, not seed arrays.
+                        if(!Array.isArray(parsedPackage) && parsedPackage.settings){
+                            updateSettings(parsedPackage.settings);
+                        }
+
+                        // Tell the user exactly what came in and what was turned away.
+                        let summary= "Imported "+checked.accepted.length+" record"+(checked.accepted.length === 1 ? "" : "s")+".";
+
+                        if(checked.rejected.length > 0){
+                            summary += "\n\nSkipped "+checked.rejected.length+" invalid record"+(checked.rejected.length === 1 ? "" : "s")+":";
+                            const shown= checked.rejected.slice(0, 5);
+                            for(let i = 0; i < shown.length; i++){
+                                summary += "\n  Row "+shown[i].index+" - "+shown[i].problems.join("; ");
+                            }
+                            if(checked.rejected.length > shown.length){
+                                summary += "\n  ...and "+(checked.rejected.length - shown.length)+" more.";
+                            }
+                        }
+
+                        alert(summary);
                         importFileInput.value= "";
-                    }    
+                    }
 
                 } catch(err){
                     alert("Failed to parse file.Ensure it is valid JSON");
