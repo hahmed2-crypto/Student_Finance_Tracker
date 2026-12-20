@@ -39,8 +39,12 @@
 
       // Reload once, after the new worker takes over.
       let reloading = false;
+      const hadController = !!navigator.serviceWorker.controller;
+
       navigator.serviceWorker.addEventListener("controllerchange", function () {
-        if (reloading) return;
+        // On a first visit nothing controlled the page before, so taking
+        // control is not an update and the page must not reload.
+        if (!hadController || reloading) return;
         reloading = true;
         window.location.reload();
       });
